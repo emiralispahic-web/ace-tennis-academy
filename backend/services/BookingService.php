@@ -17,6 +17,57 @@ class BookingService extends BaseService {
         $this->trainingSessionDao = new TrainingSessionDao();
     }
 
+    public function getAllForStudent($userId) {
+        return $this->dao->getByUserId($userId);
+    }
+
+    public function getForStudent($id, $userId) {
+        $booking = $this->getById($id);
+
+        if ((int) $booking['user_id'] !== (int) $userId) {
+            throw new Exception("Access forbidden", 403);
+        }
+
+        return $booking;
+    }
+
+    public function createForStudent($userId, $data) {
+
+        if (array_diff(
+            array_keys($data),
+            ['training_session_id']
+        )) {
+            throw new Exception("Access forbidden", 403);
+        }
+
+        return $this->create([
+            'user_id' => $userId,
+            'training_session_id' =>
+                $data['training_session_id'] ?? null,
+            'status' => 'pending'
+        ]);
+    }
+
+    public function cancelForStudent($id, $userId, $data) {
+
+        $this->getForStudent($id, $userId);
+
+        if ($data !== ['status' => 'cancelled']) {
+            throw new Exception(
+                "Students can only cancel their bookings",
+                403
+            );
+        }
+
+        $updated = $this->dao->cancelByUserId($id, $userId);
+
+        if ($updated === 0) {
+            $this->getForStudent($id, $userId);
+        }
+
+        return true;
+    }
+
     public function create($data) {
 
         $booking = [

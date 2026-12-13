@@ -10,6 +10,7 @@ class WeatherDocs
         description: "Retrieves current weather conditions for Sarajevo using the OpenWeatherMap external API. Helps tennis academy users plan outdoor training sessions.",
         tags: ["Weather"],
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "Weather information retrieved successfully",

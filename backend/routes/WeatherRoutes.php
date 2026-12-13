@@ -11,11 +11,6 @@ Flight::route('GET /weather', function () {
         Flight::json($weather, 200);
 
     } catch (Throwable $error) {
-        error_log('Weather service request failed.');
-
-        Flight::json([
-            'error' => 'Weather information is temporarily unavailable. Please try again later.',
-            'status' => 503
-        ], 503);
+        handleApiError($error);
     }
 });

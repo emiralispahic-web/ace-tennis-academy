@@ -8,10 +8,12 @@ class BookingDocs
 
     #[OA\Get(
         path: "/bookings",
-        summary: "Get all bookings",
-        description: "Returns all student bookings, including their training session, status and booking date.",
+        summary: "Get accessible bookings",
+        description: "Administrators receive all bookings. Students receive only their own bookings.",
         tags: ["Bookings"],
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
+            new OA\Response(response: 403, description: "Access forbidden", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "Bookings retrieved successfully",
@@ -51,6 +53,8 @@ class BookingDocs
             )
         ],
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
+            new OA\Response(response: 403, description: "Access forbidden", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "Booking retrieved successfully",
@@ -83,15 +87,33 @@ class BookingDocs
     #[OA\Post(
         path: "/bookings",
         summary: "Create a student booking",
-        description: "Creates a booking for an existing student and training session. Duplicate bookings are not allowed. Pending and confirmed bookings count towards the session capacity.",
+        description: "Administrators can create bookings for students. Students submit only training_session_id. Their user ID is obtained from the JWT and their booking status is set to pending.",
         tags: ["Bookings"],
         requestBody: new OA\RequestBody(
             required: true,
             content: new OA\JsonContent(
-                ref: "#/components/schemas/BookingInput"
+                anyOf: [
+                    new OA\Schema(
+                        type: "object",
+                        required: ["training_session_id"],
+                        additionalProperties: false,
+                        properties: [
+                            new OA\Property(
+                                property: "training_session_id",
+                                type: "integer",
+                                example: 1
+                            )
+                        ]
+                    ),
+                    new OA\Schema(
+                        ref: "#/components/schemas/BookingInput"
+                    )
+                ]
             )
         ),
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
+            new OA\Response(response: 403, description: "Access forbidden", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 201,
                 description: "Booking created successfully",
@@ -131,7 +153,7 @@ class BookingDocs
     #[OA\Put(
         path: "/bookings/{id}",
         summary: "Update a booking",
-        description: "Updates the supplied booking fields. Fields not supplied remain unchanged. A booking can be pending, confirmed or cancelled. Duplicate and capacity rules are checked before updating.",
+        description: "Administrators can update booking information. Students can only cancel their own bookings by submitting status cancelled.",
         tags: ["Bookings"],
         parameters: [
             new OA\Parameter(
@@ -149,6 +171,8 @@ class BookingDocs
             )
         ),
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
+            new OA\Response(response: 403, description: "Access forbidden", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "Booking updated successfully",
@@ -199,6 +223,8 @@ class BookingDocs
             )
         ],
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
+            new OA\Response(response: 403, description: "Access forbidden", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "Booking deleted successfully",

@@ -322,3 +322,167 @@ OpenAPI documentation and external API integration.
 AI assistance was used for guidance, implementation support
 and debugging. The implementation was reviewed and tested
 throughout development.
+
+
+---------
+
+## Milestone 4 - Authentication, Authorization and Frontend Integration
+
+Date: December 13, 2026
+
+### AI Tool Used
+
+ChatGPT
+
+### Purpose of AI Assistance
+
+AI was used to understand the Milestone 4 requirements,
+implement authentication and authorization, create reusable
+middleware, implement logging, connect the frontend to the
+REST API and troubleshoot implementation errors.
+
+
+
+### AI Mistake 1 - Malformed Authentication Error Response
+
+Problem:
+
+During the authentication middleware implementation,
+a protected endpoint returned HTTP 401, but Postman
+reported a malformed HTTP response.
+
+The initial implementation did not account for whitespace
+outside PHP opening tags in existing included files.
+
+How it was detected:
+
+I tested GET /courts without an authorization token.
+Postman reported a parse error.
+
+Using curl.exe and Format-Hex in PowerShell revealed two
+unexpected bytes before the JSON response. The response
+body was longer than the declared Content-Length.
+
+Correction:
+
+Unnecessary leading whitespace was removed from the
+affected PHP files.
+
+Verification:
+
+The endpoint returned a complete JSON response with
+HTTP 401 and the message "Authorization token required".
+
+Postman successfully displayed the response.
+
+### AI Mistake 2 - Insufficient Booking Authorization
+
+Problem:
+
+The initial approach protected booking routes using JWT
+authentication, but authentication alone did not restrict
+students to their own booking records.
+
+How it was detected:
+
+Reviewing the existing BookingRoutes.php showed that
+authenticated requests could use the general booking CRUD
+methods without ownership checks.
+
+Correction:
+
+Booking ownership checks were implemented.
+
+Student booking creation now uses the authenticated user ID.
+Students can view and cancel their own bookings, but cannot
+confirm bookings or manage another student's records.
+
+Administrators retain booking management access.
+
+Verification:
+
+A student accessing another user's booking received
+HTTP 403.
+
+A student attempting to confirm a booking received
+HTTP 403.
+
+Creating and cancelling personal bookings succeeded.
+
+### AI Mistake 3 - Unavailable JavaScript Syntax Checker
+
+Problem:
+
+AI suggested using node --check to validate JavaScript files
+without checking whether Node.js was installed locally.
+
+How it was detected:
+
+PowerShell returned a CommandNotFoundException because
+the node command was unavailable.
+
+Correction:
+
+The JavaScript files were tested directly in the browser
+instead of installing an unnecessary runtime dependency.
+
+Verification:
+
+The administrator interface loaded database records and
+CRUD operations were tested through the browser.
+
+### External API Testing
+
+OpenWeatherMap was tested using the authenticated
+weather endpoint.
+
+A successful request returned HTTP 200 with current
+weather data.
+
+A temporary invalid city was used to simulate an external
+API failure without changing the real API key.
+
+The external API returned HTTP 404 and the application
+returned HTTP 503 with a friendly error message.
+
+The failure was recorded in the application error log.
+
+The original city configuration was restored.
+
+### Student Verification
+
+I reviewed and implemented the suggested changes in
+Visual Studio Code.
+
+Testing was performed using PHP CLI, PowerShell, curl,
+Postman, Swagger UI, phpMyAdmin and the browser.
+
+Verified functionality:
+
+- Student registration and login.
+- Administrator login.
+- Invalid password rejection.
+- Missing and invalid JWT token rejection.
+- Role-based access restrictions.
+- Booking ownership restrictions.
+- Personal booking creation and cancellation.
+- Profile loading and updating.
+- Request logging and error logging.
+- Successful and failed weather API requests.
+- Dynamic frontend pages and dashboard.
+- Administrator CRUD operations for all five entities.
+- JWT authorization in Swagger UI.
+- PHP syntax validation for OpenAPI documentation.
+
+Temporary administrator CRUD test records were removed.
+
+### Final Outcome
+
+Milestone 4 implements JWT authentication, role-based
+authorization, middleware, logging and frontend integration.
+
+AI assistance was used for implementation guidance,
+troubleshooting and documentation.
+
+The implementation was reviewed and tested locally
+throughout development.

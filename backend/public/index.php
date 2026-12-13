@@ -1,32 +1,30 @@
 <?php
 
 require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../middleware/AuthMiddleware.php';
+require_once __DIR__ . '/../middleware/RoleMiddleware.php';
+require_once __DIR__ . '/../middleware/LoggingMiddleware.php';
+require_once __DIR__ . '/../middleware/ErrorMiddleware.php';
+require_once __DIR__ . '/../middleware/CorsMiddleware.php';
 
-// Reusable error response function
+// Global request logging middleware
+Flight::before('start', function () {
+    LoggingMiddleware::before();
+});
+
+// CORS middleware
+Flight::before('start', function () {
+    CorsMiddleware::before();
+});
+
+// Reusable error response
 function handleApiError(Throwable $error) {
-
-    $status = $error->getCode();
-
-    if (!in_array($status, [400, 401, 403, 404, 500], true)) {
-        $status = 500;
-    }
-
-    $message = $error->getMessage();
-
-    if ($status === 500) {
-        error_log($message);
-        $message = 'Internal server error';
-    }
-
-    Flight::json([
-        'error' => $message,
-        'status' => $status
-    ], $status);
+    ErrorMiddleware::handle($error);
 }
 
-// Global error handler
+// Global error handling middleware
 Flight::map('error', function (Throwable $error) {
-    handleApiError($error);
+    ErrorMiddleware::handle($error);
 });
 
 // Not found handler
@@ -47,13 +45,45 @@ Flight::route('GET /', function () {
     ]);
 });
 
-// Load route files
-require_once __DIR__ . '/../routes/UserRoutes.php';
-require_once __DIR__ . '/../routes/CoachRoutes.php';
-require_once __DIR__ . '/../routes/CourtRoutes.php';
-require_once __DIR__ . '/../routes/TrainingSessionRoutes.php';
-require_once __DIR__ . '/../routes/BookingRoutes.php';
+
+// Public routes
+require_once __DIR__ . '/../routes/AuthRoutes.php';
 require_once __DIR__ . '/../routes/DocumentationRoutes.php';
-require_once __DIR__ . '/../routes/WeatherRoutes.php';
+
+// Protected routes
+Flight::group('', function () {
+
+    // Admin-only routes
+    Flight::group('', function () {
+
+        require_once __DIR__ . '/../routes/UserRoutes.php';
+
+    }, [new RoleMiddleware(['admin'])]);
+
+    // Booking routes for admins and students
+    Flight::group('', function () {
+
+        require_once __DIR__ . '/../routes/BookingRoutes.php';
+
+    }, [new RoleMiddleware(['admin', 'student'])]);
+
+    // Read access for authenticated users,
+    // write access only for admins
+    Flight::group('', function () {
+
+        require_once __DIR__ . '/../routes/CoachRoutes.php';
+        require_once __DIR__ . '/../routes/CourtRoutes.php';
+        require_once __DIR__ . '/../routes/TrainingSessionRoutes.php';
+
+    }, [new RoleMiddleware(
+        ['admin'],
+        ['POST', 'PUT', 'PATCH', 'DELETE']
+    )]);
+
+    // Available to all authenticated users
+    require_once __DIR__ . '/../routes/WeatherRoutes.php';
+    require_once __DIR__ . '/../routes/ProfileRoutes.php';
+
+}, [new AuthMiddleware()]);
 
 Flight::start();

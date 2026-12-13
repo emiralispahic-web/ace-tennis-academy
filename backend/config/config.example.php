@@ -1,4 +1,3 @@
-
 <?php
 
 return [
@@ -6,6 +5,8 @@ return [
     'dbname' => 'ace_tennis_academy',
     'username' => 'root',
     'password' => '',
-    'weather_api_key' => '41a7ff2ff6ca922613057ca34a6adc1a',
-    'weather_city' => 'Sarajevo,BA'
+    'weather_api_key' => 'YOUR_WEATHER_API_KEY',
+    'weather_city' => 'Sarajevo,BA',
+    'jwt_secret' => 'YOUR_GENERATED_JWT_SECRET',
+    'jwt_expiration' => 3600
 ];

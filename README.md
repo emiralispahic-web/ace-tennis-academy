@@ -1,131 +1,111 @@
-# ace-tennis-academy
-Web Programming Project - Tennis Academy Management System
 
+# Ace Tennis Academy
+
+Web Programming Project - Tennis Academy Management System
 
 ## Project Description
 
-Ace Tennis Academy is a Tennis Academy Managment System developed for the IT 2001 Web Programming course.
+Ace Tennis Academy is a Tennis Academy Management System developed for the IT 2001 Web Programming course.
 
-The application is designed to help players and administrators manage tennis training sessions, coaches, courts and bookings.
+The application allows students, coaches and administrators to manage tennis training sessions, courts, coaches, bookings and personal profiles.
 
 ## Technologies
 
 - HTML5
 - CSS3
-- javaScript
-- PHP (planned backend)
-- FlightPHP (planned REST API)
-- MySQL (planned Database)
+- JavaScript
+- PHP 8.5
+- FlightPHP
+- MySQL / MariaDB
+- PDO
+- Composer
+- JWT (firebase/php-jwt)
+- swagger-php
+- OpenAPI and Swagger UI
+- OpenWeatherMap API
+- XAMPP
 
 ## User Roles
 
-### Player
-- Register and log in
-- View tennis coaches
-- Browse available training sessions
-- View tennis courts
-- Book training sessions
-- Manage bookings
-- Update personal profile
+### Student
+
+- Register and log in.
+- View coaches and tennis courts.
+- Browse training sessions.
+- Create training session bookings.
+- View and cancel personal bookings.
+- Update personal profile.
+- View dashboard statistics and weather information.
+
+### Coach
+
+- Log in.
+- View coaches, courts and training sessions.
+- View dashboard and weather information.
+- Update personal profile.
 
 ### Administrator
-- Manage players
-- Manage coaches
-- Manage courts
-- Manage training sessions
-- View and manage bookings
 
-## Milestone 1 - Static Frontend
+- Manage users.
+- Manage coaches.
+- Manage tennis courts.
+- Manage training sessions.
+- Manage all bookings.
+- Perform CRUD operations for all five database entities.
+- View dashboard statistics and weather information.
+- Update personal profile.
 
-The first milestone includes:
+## Project Architecture
 
-- Initial project structure
-- Single Page Application (SPA) navigation
-- Responsive frontend design
-- Login and registration forms
-- Dashboard
-- Coaches page
-- Trainings page
-- Courts page
-- Bookings page
-- Profile page
-- Admin panel
-- Initial ERD diagram
+The application follows a layered architecture:
 
-The frontend currently uses demonstration data. Database integration, authentication, and REST API functionality will be implemented in future milestones.
+Frontend -> REST API -> Services -> DAOs -> MySQL
 
-## Project Structure
+The frontend communicates with the backend using asynchronous HTTP requests and JSON responses.
+
+### Project Structure
 
 ```text
 ace-tennis-academy/
-├── backend/
-│   ├── config/
-│   ├── dao/
-│   ├── logs/
-│   ├── middleware/
-│   ├── routes/
-│   └── services/
-├── frontend/
-│   ├── assets/
-│   ├── css/
-│   │   └── style.css
-│   ├── js/
-│   │   └── app.js
-│   ├── views/
-│   └── index.html
-├── docs/
-│   ├── erd.png
-│   └── AI_LOG.md
-├── AGENTS.md
-├── .gitignore
-└── README.md
+|-- backend/
+|   |-- config/
+|   |-- dao/
+|   |-- docs/
+|   |-- logs/
+|   |-- middleware/
+|   |-- public/
+|   |-- routes/
+|   |-- services/
+|   |-- utils/
+|   |-- composer.json
+|   |-- composer.lock
+|-- frontend/
+|   |-- assets/
+|   |-- css/
+|   |-- js/
+|   |   |-- services/
+|   |   |-- app.js
+|   |   |-- dashboard.js
+|   |   |-- catalog.js
+|   |   |-- bookings.js
+|   |   |-- profile.js
+|   |   |-- admin.js
+|   |-- views/
+|   |-- index.html
+|-- docs/
+|   |-- erd.png
+|   |-- AI_LOG.md
+|-- ace_tennis_academy.sql
+|-- AGENTS.md
+|-- .gitignore
+|-- README.md
 ```
 
-## How to Run
+## Database
 
-1. Clone the GitHub repository.
-2. Open the project folder in Visual Studio Code.
-3. Install the Live Server extension.
-4. Open `frontend/index.html`.
-5. Right-click and select "Open with Live Server".
-6. Navigate through the application using the menu.
+The relational database is named `ace_tennis_academy`.
 
-## Database Design
-
-The initial ERD contains five entities:
-
-1. Users
-2. Coaches
-3. Courts
-4. Training Sessions
-5. Bookings
-
-The ERD diagram is available at `docs/erd.png`.
-
-## Planned External API
-
-A weather API is planned to display weather conditions and help users decide whether outdoor tennis training is suitable.
-
-## Development Status
-
-Milestone 1: Static frontend and initial database design.
-
-
-## Milestone 2 - Database and DAO Layer
-
-### Technologies
-- PHP
-- MySQL / MariaDB
-- PDO (PHP Data Objects)
-- XAMPP
-- HTML, CSS, JavaScript
-
-### Database
-
-The project uses a relational database named
-`ace_tennis_academy`.
-
-It contains five tables:
+It contains five related tables:
 
 1. users
 2. coaches
@@ -133,123 +113,98 @@ It contains five tables:
 4. training_sessions
 5. bookings
 
-The tables are connected using primary keys
-and foreign keys.
+The database uses primary keys, foreign keys and prepared statements.
 
-### Database Setup
+The ERD is available in `docs/erd.png`.
 
-1. Install and open XAMPP.
-2. Start Apache and MySQL.
-3. Open http://localhost/phpmyadmin
-4. Create a database named `ace_tennis_academy`.
-5. Select the database.
-6. Click Import.
-7. Import the `ace_tennis_academy.sql` file
-   from the project root.
+## Local Installation
 
-The SQL file contains the database tables
-and sample records.
+### 1. Clone the repository
 
-### PHP Configuration
+Clone the GitHub repository and open the project folder in Visual Studio Code.
 
-1. Open the `backend/config` directory.
-2. Copy `config.example.php`.
-3. Rename the copy to `config.php`.
-4. Update the database credentials if necessary.
+### 2. Configure the database
 
-Example configuration:
+- Start Apache and MySQL in XAMPP.
+- Open http://localhost/phpmyadmin
+- Create the database `ace_tennis_academy` if necessary.
+- Import `ace_tennis_academy.sql`.
 
-```php
-<?php
+### 3. Configure the backend
 
-return [
-    'host' => 'localhost',
-    'dbname' => 'ace_tennis_academy',
-    'username' => 'root',
-    'password' => ''
-];
+Copy `backend/config/config.example.php` to `backend/config/config.php`.
+
+Configure the database credentials, OpenWeatherMap API key, weather city, JWT secret and token expiration.
+
+Generate a secure JWT secret using:
+
+```powershell
+php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"
 ```
 
-The `config.php` file is excluded from Git
-to protect local database credentials.
+Store the generated secret in the private configuration file.
 
-### DAO Architecture
+The local JWT expiration is 3600 seconds.
 
-The `backend/dao` folder contains:
+Never commit the real configuration file, credentials, JWT secret or API key.
 
-- BaseDao.php
-- UserDao.php
-- CoachDao.php
-- CourtDao.php
-- TrainingSessionDao.php
-- BookingDao.php
+### 4. Install dependencies
 
-BaseDao provides shared database functionality.
+From the project root:
 
-Each entity DAO extends BaseDao and supports
-Create, Read, Update, and Delete operations.
+```powershell
+cd backend
+composer install
+cd ..
+```
 
-All database operations use PDO prepared
-statements for parameterized values.
+### 5. Start the backend
 
-### Testing
+```powershell
+php -S localhost:8000 -t backend/public backend/public/index.php
+```
 
-All five DAO classes were tested locally
-using PHP and MySQL.
+### 6. Start the frontend
 
-All CRUD operations passed successfully.
+Open a separate terminal from the project root:
 
-### Current Implementation
+```powershell
+php -S localhost:5500 -t frontend
+```
 
-Milestone 1: Static frontend and ERD.
+### 7. Open the application
 
-Milestone 2: MySQL database and PHP DAO layer.
+Frontend: http://localhost:5500
 
-Business logic, API endpoints, and integration
-with the frontend will be added in later milestones.
+Backend: http://localhost:8000
 
+Swagger UI: http://localhost:8000/docs
 
+OpenAPI JSON: http://localhost:8000/openapi.json
 
-## Milestone 3 – Business Logic, REST API and OpenAPI Documentation
+## Local Test Accounts
 
-### Overview
+The application provides sample database users.
 
-Milestone 3 implements the backend business logic, REST API endpoints,
-OpenAPI documentation, and external API integration for the Ace Tennis
-Academy Management System.
+| Account | Email | Role |
+|---------|-------|------|
+| Administrator | admin@acetennis.test | admin |
+| Coach | marko@acetennis.test | coach |
+| Student | emir@acetennis.test | student |
 
-### Service Layer
+If necessary, configure a local test password by generating a password hash using PHP:
 
-The service layer contains the following services:
+```powershell
+php -r "echo password_hash('REPLACE_WITH_LOCAL_PASSWORD', PASSWORD_DEFAULT), PHP_EOL;"
+```
 
-- BaseService
-- UserService
-- CoachService
-- CourtService
-- TrainingSessionService
-- BookingService
-- WeatherService
+Update the password_hash field of the appropriate local test account in phpMyAdmin with the generated hash.
 
-The entity services communicate with the DAO layer and implement
-application-specific validation and business rules.
+Students can also create an account directly through the registration page.
 
-Implemented business rules include:
+Local test credentials must not be used in production.
 
-- User email validation and duplicate email prevention.
-- Secure password hashing.
-- Coach profiles must belong to users with the coach role.
-- Court surface, type, availability and price validation.
-- Prevention of overlapping court and coach schedules.
-- Training session date, time, price and capacity validation.
-- Only students can create training session bookings.
-- Prevention of duplicate bookings.
-- Prevention of bookings when a session is full.
-- Prevention of reducing session capacity below active bookings.
-- Pending and confirmed bookings count toward session capacity.
-
-### REST API
-
-The backend uses FlightPHP to provide REST API endpoints.
+## REST API
 
 | Resource | GET | POST | PUT | DELETE |
 |----------|-----|------|-----|--------|
@@ -259,114 +214,154 @@ The backend uses FlightPHP to provide REST API endpoints.
 | Training Sessions | /training-sessions, /training-sessions/{id} | /training-sessions | /training-sessions/{id} | /training-sessions/{id} |
 | Bookings | /bookings, /bookings/{id} | /bookings | /bookings/{id} | /bookings/{id} |
 
-The API contains 25 CRUD operations for the five database entities
-and one external weather API operation.
+### Additional Endpoints
 
-The API returns JSON responses and appropriate HTTP status codes.
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | /auth/register | Student registration |
+| POST | /auth/login | Login and JWT generation |
+| GET | /profile | Retrieve authenticated user's profile |
+| PUT | /profile | Update authenticated user's profile |
+| GET | /weather | Retrieve current weather |
 
-### OpenAPI and Swagger Documentation
+## Authentication and Authorization
 
-All 25 CRUD operations and the weather endpoint are documented
-using swagger-php and OpenAPI 3.0.
+Authentication uses JSON Web Tokens (JWT).
 
-The documentation contains 26 API operations and 18 schemas.
+After successful login, the backend returns a JWT token and user information.
 
-Swagger UI:
+Protected requests require:
 
-http://localhost:8000/docs
+```text
+Authorization: Bearer <token>
+```
 
-OpenAPI JSON:
+Passwords are hashed using PHP password_hash() and verified using password_verify().
 
-http://localhost:8000/openapi.json
+Password hashes are excluded from API responses.
 
-### External API Integration
+Public registration always creates a student account.
 
-The application integrates OpenWeatherMap to provide current
-weather information for Sarajevo.
+Role-based middleware controls access to protected endpoints.
 
-Endpoint:
+Students can access only their own bookings and cannot confirm or permanently delete bookings.
 
-GET /weather
+Profile updates are restricted to full name, email and phone number.
 
-The weather information helps academy users plan outdoor tennis
-training sessions.
+## Middleware
 
-The endpoint returns:
+The backend implements:
 
-- City
-- Temperature in Celsius
-- Feels-like temperature
-- Humidity
-- Weather description
-- Wind speed in km/h
+- AuthMiddleware - verifies JWT tokens.
+- RoleMiddleware - enforces role-based authorization.
+- LoggingMiddleware - records request information.
+- ErrorMiddleware - processes exceptions and returns JSON errors.
+- CorsMiddleware - enables communication between the local frontend and backend.
 
-The WeatherService includes connection and request timeouts,
-external API response validation, friendly error messages and
-persistent error logging.
+## Logging
 
-If the external API is unavailable, the weather endpoint returns
-HTTP 503 without preventing the other application endpoints
-from working.
+Application logs are stored in:
 
-Weather errors are recorded in backend/logs/weather.log.
+- backend/logs/info.log
+- backend/logs/error.log
 
-The API key is stored in the private configuration file and
-is not committed to GitHub.
+Logging includes:
 
-### Backend Setup
+- HTTP requests
+- HTTP status codes
+- Request duration
+- Authenticated user ID and role
+- Successful registrations and logins
+- Failed authentication attempts
+- Forbidden requests
+- External API requests and failures
+- Unhandled exceptions
 
-1. Install PHP, Composer and MySQL.
-2. Import ace_tennis_academy.sql into MySQL.
-3. Copy backend/config/config.example.php to
-   backend/config/config.php.
-4. Configure the database connection and OpenWeatherMap API key.
-5. Install the backend dependencies:
+Passwords, JWT tokens and API keys must not be written to logs.
 
-   cd backend
-   composer install
-   cd ..
+Runtime logs are excluded from Git.
 
-6. Start the PHP development server from the project root:
+## External API
 
-   php -S localhost:8000 -t backend/public backend/public/index.php
+OpenWeatherMap provides current weather information for Sarajevo.
 
-For Windows with XAMPP, PHP can be executed using:
+The weather endpoint returns temperature, feels-like temperature, humidity, weather conditions and wind speed.
 
-   C:\xampp\php\php.exe -S localhost:8000 -t backend/public backend/public/index.php
+The integration includes request timeouts, response validation and error logging.
 
-7. Open Swagger UI at http://localhost:8000/docs.
+An external API failure returns HTTP 503 with a user-friendly error message.
 
-### Testing
+## API Documentation
 
-The following service tests are available:
+The API is documented using swagger-php and Swagger UI.
 
-- backend/test_services.php
-- backend/test_coach_service.php
-- backend/test_court_service.php
-- backend/test_training_session_service.php
-- backend/test_booking_service.php
-- backend/test_service_crud.php
-- backend/test_openapi.php
+Swagger supports JWT Bearer authentication through the Authorize button.
 
-Testing was performed using PHP CLI, PowerShell, curl and Swagger UI.
+Documentation includes CRUD endpoints, authentication, profile management, request schemas, response schemas and access requirements.
 
-All five entity services passed CRUD testing. Business validation,
-scheduling conflicts, duplicate bookings and capacity restrictions
-were also tested.
+## Testing
 
-The external weather API was tested with both valid and invalid
-API keys. Successful requests returned HTTP 200, while failed
-requests returned HTTP 503 and generated an error log.
+The application was tested locally using:
 
-### Milestone 3 Status
+- PHP CLI
+- PowerShell and curl
+- Postman
+- Swagger UI
+- Browser developer tools
+- phpMyAdmin
+- Manual frontend testing
 
-Completed:
+Testing covered:
 
-- Business logic and service layer.
-- FlightPHP REST API endpoints.
-- OpenAPI documentation and Swagger UI.
-- OpenWeatherMap external API integration.
-- Service, API and validation testing.
+- CRUD operations for all five entities
+- Registration and login
+- Invalid passwords
+- Missing and invalid JWT tokens
+- Administrator and student access restrictions
+- Booking ownership and cancellation
+- Profile updates
+- Logging and error handling
+- Successful and failed weather API requests
+- Frontend and backend integration
 
-Authentication, authorization, JWT middleware and full frontend
-integration will be implemented in Milestone 4.
+Temporary CRUD test records were removed after testing.
+
+## Development Milestones
+
+### Milestone 1 - Static Frontend
+
+- SPA navigation and responsive design
+- Static page templates
+- Initial ERD and project structure
+
+### Milestone 2 - Database and DAO Layer
+
+- MySQL database
+- Five related entities
+- PDO database access
+- DAO CRUD operations and testing
+
+### Milestone 3 - Business Logic and REST API
+
+- Service layer and business validation
+- FlightPHP REST API
+- OpenAPI documentation
+- External weather API integration
+
+### Milestone 4 - Authentication and Frontend Integration
+
+- JWT authentication
+- Role-based authorization
+- Authentication, authorization, logging and error middleware
+- Dynamic frontend connected to the REST API
+- Dynamic dashboard and live weather
+- Student booking management
+- Personal profile management
+- Administrator CRUD panel for all five entities
+- Updated API and project documentation
+
+## AI Assistance
+
+AI assistance was used for implementation guidance, code suggestions, troubleshooting and documentation.
+
+The AI usage log is available in `docs/AI_LOG.md`.
