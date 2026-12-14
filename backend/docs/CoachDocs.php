@@ -12,6 +12,7 @@ class CoachDocs
         description: "Returns a list of all tennis coach profiles.",
         tags: ["Coaches"],
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "Coaches retrieved successfully",
@@ -51,6 +52,7 @@ class CoachDocs
             )
         ],
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "Coach retrieved successfully",
@@ -92,6 +94,8 @@ class CoachDocs
             )
         ),
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
+            new OA\Response(response: 403, description: "Access forbidden", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 201,
                 description: "Coach created successfully",
@@ -149,6 +153,8 @@ class CoachDocs
             )
         ),
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
+            new OA\Response(response: 403, description: "Access forbidden", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "Coach updated successfully",
@@ -199,6 +205,8 @@ class CoachDocs
             )
         ],
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
+            new OA\Response(response: 403, description: "Access forbidden", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "Coach deleted successfully",

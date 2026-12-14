@@ -1,4 +1,3 @@
-
 <?php
 
 use OpenApi\Attributes as OA;
@@ -13,6 +12,8 @@ class UserDocs
         description: "Returns all registered users without their password hashes.",
         tags: ["Users"],
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
+            new OA\Response(response: 403, description: "Access forbidden", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "Users retrieved successfully",
@@ -52,6 +53,8 @@ class UserDocs
             )
         ],
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
+            new OA\Response(response: 403, description: "Access forbidden", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "User retrieved successfully",
@@ -92,6 +95,8 @@ class UserDocs
             )
         ),
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
+            new OA\Response(response: 403, description: "Access forbidden", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 201,
                 description: "User created successfully",
@@ -142,6 +147,8 @@ class UserDocs
             )
         ),
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
+            new OA\Response(response: 403, description: "Access forbidden", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "User updated successfully",
@@ -192,6 +199,8 @@ class UserDocs
             )
         ],
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
+            new OA\Response(response: 403, description: "Access forbidden", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "User deleted successfully",

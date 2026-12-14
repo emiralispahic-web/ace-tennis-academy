@@ -12,6 +12,7 @@ class TrainingSessionDocs
         description: "Returns all tennis training sessions with their coach, court, date, time, price and capacity.",
         tags: ["Training Sessions"],
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "Training sessions retrieved successfully",
@@ -51,6 +52,7 @@ class TrainingSessionDocs
             )
         ],
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "Training session retrieved successfully",
@@ -92,6 +94,8 @@ class TrainingSessionDocs
             )
         ),
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
+            new OA\Response(response: 403, description: "Access forbidden", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 201,
                 description: "Training session created successfully",
@@ -149,6 +153,8 @@ class TrainingSessionDocs
             )
         ),
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
+            new OA\Response(response: 403, description: "Access forbidden", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "Training session updated successfully",
@@ -199,6 +205,8 @@ class TrainingSessionDocs
             )
         ],
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
+            new OA\Response(response: 403, description: "Access forbidden", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "Training session deleted successfully",

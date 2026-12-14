@@ -1,8 +1,9 @@
-
 <section class="content-page bookings-page">
 
-    <h2>My Bookings</h2>
+    <h2 id="bookingsTitle">My Bookings</h2>
     <p>View and manage your tennis training reservations.</p>
+
+    <p id="bookingError"></p>
 
     <div class="bookings-table-container">
 
@@ -19,59 +20,9 @@
                 </tr>
             </thead>
 
-            <tbody>
+            <tbody id="bookingsList">
                 <tr>
-                    <td>#101</td>
-                    <td>Beginner Training</td>
-                    <td>Marko Petrovic</td>
-                    <td>27.10.2026</td>
-                    <td>10:00</td>
-                    <td>
-                        <span class="booking-status confirmed">
-                            Confirmed
-                        </span>
-                    </td>
-                    <td>
-                        <button class="cancel-btn">
-                            Cancel Booking
-                        </button>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>#102</td>
-                    <td>Intermediate Training</td>
-                    <td>Amar Hadzic</td>
-                    <td>28.10.2026</td>
-                    <td>12:00</td>
-                    <td>
-                        <span class="booking-status confirmed">
-                            Confirmed
-                        </span>
-                    </td>
-                    <td>
-                        <button class="cancel-btn">
-                            Cancel Booking
-                        </button>
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>#103</td>
-                    <td>Advanced Training</td>
-                    <td>David Kovac</td>
-                    <td>29.10.2026</td>
-                    <td>15:00</td>
-                    <td>
-                        <span class="booking-status cancelled">
-                            Cancelled
-                        </span>
-                    </td>
-                    <td>
-                        <button class="cancel-btn" disabled>
-                            Cancelled
-                        </button>
-                    </td>
+                    <td colspan="7">Loading bookings...</td>
                 </tr>
             </tbody>
         </table>

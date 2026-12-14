@@ -1,5 +1,6 @@
-
 <?php
+
+require_once __DIR__ . '/../utils/Logger.php';
 
 class WeatherService
 {
@@ -21,7 +22,7 @@ class WeatherService
 
             throw new Exception(
                 'Weather information is temporarily unavailable.',
-                500
+                503
             );
         }
 
@@ -32,7 +33,20 @@ class WeatherService
                 'units' => 'metric'
             ]);
 
+        Logger::info(
+            'External API call: OpenWeatherMap city=' . $this->city
+        );
+
         $curl = curl_init();
+
+        if ($curl === false) {
+            $this->logError('Unable to initialize cURL.');
+
+            throw new Exception(
+                'Weather information is temporarily unavailable.',
+                503
+            );
+        }
 
         curl_setopt_array($curl, [
             CURLOPT_URL => $url,
@@ -50,8 +64,6 @@ class WeatherService
 
         $curlError = curl_errno($curl);
 
-        curl_close($curl);
-
         // Handle connection errors and timeouts
 
         if ($response === false || $curlError !== 0) {
@@ -62,7 +74,7 @@ class WeatherService
 
             throw new Exception(
                 'Weather information is temporarily unavailable. Please try again later.',
-                500
+                503
             );
         }
 
@@ -76,13 +88,13 @@ class WeatherService
 
             throw new Exception(
                 'Weather information is temporarily unavailable. Please try again later.',
-                500
+                503
             );
         }
 
         $data = json_decode($response, true);
 
-        // Validate the external API response
+        // Validate external API response
 
         if (
             !is_array($data) ||
@@ -101,11 +113,13 @@ class WeatherService
 
             throw new Exception(
                 'Weather information could not be retrieved.',
-                500
+                503
             );
         }
 
-        // Return only the information our application needs
+        Logger::info(
+            'External API success: OpenWeatherMap HTTP 200'
+        );
 
         return [
             'city' => $data['name'],
@@ -124,11 +138,6 @@ class WeatherService
 
     private function logError($message)
     {
-        $logFile = __DIR__ . '/../logs/weather.log';
-
-        $logMessage = '[' . date('Y-m-d H:i:s') . '] ' .
-            $message . PHP_EOL;
-
-        error_log($logMessage, 3, $logFile);
+        Logger::error('External API OpenWeatherMap: ' . $message);
     }
 }

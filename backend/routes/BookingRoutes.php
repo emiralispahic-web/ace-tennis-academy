@@ -2,13 +2,20 @@
 
 require_once __DIR__ . '/../services/BookingService.php';
 
-// GET all bookings
+// GET bookings
 Flight::route('GET /bookings', function () {
 
     try {
         $bookingService = new BookingService();
+        $user = Flight::get('auth_user');
 
-        Flight::json($bookingService->getAll());
+        if ($user['role'] === 'admin') {
+            Flight::json($bookingService->getAll());
+        } else {
+            Flight::json(
+                $bookingService->getAllForStudent($user['id'])
+            );
+        }
 
     } catch (Throwable $error) {
         handleApiError($error);
@@ -20,8 +27,15 @@ Flight::route('GET /bookings/@id:[0-9]+', function ($id) {
 
     try {
         $bookingService = new BookingService();
+        $user = Flight::get('auth_user');
 
-        Flight::json($bookingService->getById($id));
+        if ($user['role'] === 'admin') {
+            Flight::json($bookingService->getById($id));
+        } else {
+            Flight::json(
+                $bookingService->getForStudent($id, $user['id'])
+            );
+        }
 
     } catch (Throwable $error) {
         handleApiError($error);
@@ -33,10 +47,17 @@ Flight::route('POST /bookings', function () {
 
     try {
         $bookingService = new BookingService();
-
+        $user = Flight::get('auth_user');
         $data = Flight::request()->data->getData();
 
-        $bookingService->create($data);
+        if ($user['role'] === 'admin') {
+            $bookingService->create($data);
+        } else {
+            $bookingService->createForStudent(
+                $user['id'],
+                $data
+            );
+        }
 
         Flight::json([
             'message' => 'Booking created successfully'
@@ -47,15 +68,23 @@ Flight::route('POST /bookings', function () {
     }
 });
 
-// PUT - Update booking
+// PUT - Update or cancel booking
 Flight::route('PUT /bookings/@id:[0-9]+', function ($id) {
 
     try {
         $bookingService = new BookingService();
-
+        $user = Flight::get('auth_user');
         $data = Flight::request()->data->getData();
 
-        $bookingService->update($id, $data);
+        if ($user['role'] === 'admin') {
+            $bookingService->update($id, $data);
+        } else {
+            $bookingService->cancelForStudent(
+                $id,
+                $user['id'],
+                $data
+            );
+        }
 
         Flight::json([
             'message' => 'Booking updated successfully'
@@ -66,12 +95,11 @@ Flight::route('PUT /bookings/@id:[0-9]+', function ($id) {
     }
 });
 
-// DELETE - Delete booking
+// DELETE - Admin only
 Flight::route('DELETE /bookings/@id:[0-9]+', function ($id) {
 
     try {
         $bookingService = new BookingService();
-
         $bookingService->delete($id);
 
         Flight::json([
@@ -81,4 +109,5 @@ Flight::route('DELETE /bookings/@id:[0-9]+', function ($id) {
     } catch (Throwable $error) {
         handleApiError($error);
     }
-});
+
+})->addMiddleware(new RoleMiddleware(['admin']));

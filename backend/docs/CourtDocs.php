@@ -12,6 +12,7 @@ class CourtDocs
         description: "Returns all tennis courts, including their surface, type, hourly price and availability.",
         tags: ["Courts"],
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "Courts retrieved successfully",
@@ -51,6 +52,7 @@ class CourtDocs
             )
         ],
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "Court retrieved successfully",
@@ -92,6 +94,8 @@ class CourtDocs
             )
         ),
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
+            new OA\Response(response: 403, description: "Access forbidden", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 201,
                 description: "Court created successfully",
@@ -142,6 +146,8 @@ class CourtDocs
             )
         ),
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
+            new OA\Response(response: 403, description: "Access forbidden", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "Court updated successfully",
@@ -192,6 +198,8 @@ class CourtDocs
             )
         ],
         responses: [
+            new OA\Response(response: 401, description: "Missing, invalid or expired JWT token", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
+            new OA\Response(response: 403, description: "Access forbidden", content: new OA\JsonContent(ref: "#/components/schemas/Error")),
             new OA\Response(
                 response: 200,
                 description: "Court deleted successfully",

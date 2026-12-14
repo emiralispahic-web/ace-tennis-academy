@@ -8,6 +8,33 @@ class BookingDao extends BaseDao {
         parent::__construct('bookings');
     }
 
+    public function getByUserId($userId) {
+        $stmt = $this->connection->prepare(
+            "SELECT * FROM bookings WHERE user_id = :user_id"
+        );
+
+        $stmt->execute([
+            'user_id' => $userId
+        ]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function cancelByUserId($id, $userId) {
+        $stmt = $this->connection->prepare(
+            "UPDATE bookings
+            SET status = 'cancelled'
+            WHERE id = :id AND user_id = :user_id"
+        );
+
+        $stmt->execute([
+            'id' => $id,
+            'user_id' => $userId
+        ]);
+
+        return $stmt->rowCount();
+    }
+
     public function create($data) {
         $stmt = $this->connection->prepare(
             "INSERT INTO bookings
