@@ -70,8 +70,8 @@ class CoachService extends BaseService {
             );
         }
 
-        if (empty($data['specialization']) ||
-            !is_string($data['specialization'])) {
+        if (!is_string($data['specialization'] ?? null) ||
+            trim($data['specialization']) === '') {
             throw new Exception(
                 "Specialization is required",
                 400

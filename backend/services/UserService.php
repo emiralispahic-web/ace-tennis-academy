@@ -32,12 +32,7 @@ class UserService extends BaseService {
 
         $this->checkDuplicateEmail($data['email']);
 
-        if (empty($data['password']) || strlen($data['password']) < 8) {
-            throw new Exception(
-                "Password must be at least 8 characters long",
-                400
-            );
-        }
+        $this->validatePassword($data['password'] ?? null);
 
         $user = [
             'full_name' => $data['full_name'],
@@ -75,12 +70,8 @@ class UserService extends BaseService {
         $this->checkDuplicateEmail($updatedUser['email'], $id);
 
         if (isset($data['password'])) {
-            if (strlen($data['password']) < 8) {
-                throw new Exception(
-                    "Password must be at least 8 characters long",
-                    400
-                );
-            }
+
+            $this->validatePassword($data['password']);
 
             $updatedUser['password_hash'] = password_hash(
                 $data['password'],
@@ -92,7 +83,9 @@ class UserService extends BaseService {
     }
 
     private function validateUser($data) {
-        if (empty($data['full_name'])) {
+
+        if (!is_string($data['full_name'] ?? null) ||
+            trim($data['full_name']) === '') {
             throw new Exception("Full name is required", 400);
         }
 
@@ -103,7 +96,7 @@ class UserService extends BaseService {
             );
         }
 
-        if (empty($data['email']) ||
+        if (!is_string($data['email'] ?? null) ||
             !filter_var($data['email'], FILTER_VALIDATE_EMAIL)) {
             throw new Exception("Invalid email address", 400);
         }
@@ -120,9 +113,30 @@ class UserService extends BaseService {
             throw new Exception("Invalid user role", 400);
         }
 
-        if (isset($data['phone']) && strlen($data['phone']) > 30) {
+        if (isset($data['phone'])) {
+
+            if (!is_string($data['phone'])) {
+                throw new Exception("Phone must be text", 400);
+            }
+
+            if (strlen($data['phone']) > 30) {
+                throw new Exception(
+                    "Phone cannot exceed 30 characters",
+                    400
+                );
+            }
+        }
+    }
+
+    private function validatePassword($password) {
+
+        if (!is_string($password) ||
+            strlen($password) < 8 ||
+            strlen($password) > 72 ||
+            str_contains($password, "\0")) {
+
             throw new Exception(
-                "Phone cannot exceed 30 characters",
+                "Password must contain 8 to 72 bytes and no null characters",
                 400
             );
         }
