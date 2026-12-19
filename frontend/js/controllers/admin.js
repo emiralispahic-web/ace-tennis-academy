@@ -627,6 +627,44 @@ const AdminController = {
                 return;
             }
 
+            // Validate required fields
+
+            for (const field of config.fields) {
+
+                if (
+                    field.name === "password" &&
+                    editingId !== null &&
+                    data.password === undefined
+                ) {
+                    continue;
+                }
+
+                if (!field.optional && !data[field.name]) {
+                    showMessage(field.label + " is required.", true);
+                    return;
+                }
+            }
+
+            // Validate training session time
+
+            if (entity === "training-sessions") {
+
+                const toSeconds = time => {
+                    const [hours, minutes, seconds = 0] =
+                        time.split(":").map(Number);
+
+                    return hours * 3600 + minutes * 60 + seconds;
+                };
+
+                if (toSeconds(data.end_time) <= toSeconds(data.start_time)) {
+                    showMessage(
+                        "End time must be after start time.",
+                        true
+                    );
+                    return;
+                }
+            }
+
             setBusy(true);
 
             try {

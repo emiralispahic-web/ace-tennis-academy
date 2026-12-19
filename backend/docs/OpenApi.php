@@ -33,8 +33,8 @@ use OpenApi\Attributes as OA;
 )]
 
 #[OA\Server(
-    url: "http://localhost:8000",
-    description: "Local development server"
+    url: "/",
+    description: "Ace Tennis Academy API"
 )]
 
 #[OA\Tag(
