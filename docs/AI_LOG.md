@@ -486,3 +486,469 @@ troubleshooting and documentation.
 
 The implementation was reviewed and tested locally
 throughout development.
+
+
+
+------------
+
+## Milestone 5 - Frontend MVC, Validation and Deployment
+
+### AI Tool Used
+
+ChatGPT was used as a development assistant during Milestone 5.
+
+### How AI Was Used
+
+AI assistance was used for:
+
+- Reviewing the Milestone 5 requirements.
+- Planning the frontend MVC architecture.
+- Separating frontend controllers, services and views.
+- Moving authentication logic into an authentication controller.
+- Improving frontend and backend form validation.
+- Reviewing existing business validation rules.
+- Testing registration and profile validation.
+- Researching deployment and hosting options.
+- Configuring an AWS EC2 instance.
+- Installing the required server software.
+- Configuring the hosted database.
+- Configuring Apache and HTTPS.
+- Troubleshooting deployment and authentication issues.
+- Testing the deployed application.
+- Updating project documentation.
+
+### Frontend MVC Implementation
+
+The frontend was reorganized into controllers, services and views.
+
+The existing administrator, bookings and profile JavaScript
+files were moved into the controllers directory.
+
+A dedicated authentication controller was created to handle
+login and registration forms.
+
+The main app.js file was updated to focus on SPA navigation
+and page loading.
+
+The frontend services remain responsible for communication
+with the backend REST API.
+
+The REST client was updated to automatically select the
+appropriate API URL for local and hosted environments.
+
+### Frontend and Backend Validation
+
+Frontend validation was improved for:
+
+- Registration forms.
+- Profile forms.
+- Administrator CRUD forms.
+- Required fields.
+- Training session start and end times.
+
+Backend validation was improved for:
+
+- Empty or whitespace-only user names.
+- Invalid email addresses.
+- Password length and data type restrictions.
+- Passwords containing null characters.
+- Invalid user information.
+- Empty or whitespace-only coach specialization.
+- Invalid coach information.
+
+Existing backend business validation was preserved.
+
+Validation was implemented on both sides of the application
+to improve usability and maintain database integrity.
+
+### AI Mistake 1 - Incorrect JavaScript Script Order
+
+Problem:
+
+The authentication controller was initially loaded after
+app.js in index.html.
+
+The application attempted to access AuthController before
+the controller was available.
+
+How it was detected:
+
+The frontend did not work correctly, and the browser
+reported an undefined AuthController error.
+
+Correction:
+
+The authentication controller script was moved before
+app.js in index.html.
+
+Verification:
+
+The frontend loaded successfully, and login functionality
+was verified.
+
+Lesson Learned:
+
+JavaScript dependencies must be loaded before the scripts
+that use them.
+
+### AI Mistake 2 - Incorrect PHP Server Command
+
+Problem:
+
+The initial backend startup command referenced
+backend/server.php.
+
+However, this file did not exist in the current project
+structure.
+
+How it was detected:
+
+API requests returned a PHP fatal error instead of the
+expected JSON response.
+
+The file path was checked using PowerShell.
+
+Correction:
+
+The backend was started with backend/public/index.php
+as the router file and backend/public as the document root.
+
+Verification:
+
+Protected endpoints returned the expected HTTP 401 response
+when an authorization token was missing.
+
+Registration validation requests returned the expected
+HTTP 400 responses.
+
+Lesson Learned:
+
+Server commands must be verified against the current
+project structure.
+
+### AI Mistake 3 - Unexpected Frontend Reload
+
+Problem:
+
+During local frontend testing, the login page unexpectedly
+reloaded while authentication requests were being processed.
+
+How it was detected:
+
+Browser developer tools showed login and preflight requests
+followed by a page reload.
+
+The behavior appeared to be related to the Live Server
+development environment.
+
+Correction:
+
+The frontend was served using the PHP development server
+instead of Live Server.
+
+The frontend was served on localhost:5500 and the backend
+was served on localhost:8000.
+
+Verification:
+
+Administrator login succeeded and the dashboard displayed
+database records and live weather information.
+
+Lesson Learned:
+
+Development server behavior can interfere with frontend
+authentication and asynchronous requests.
+
+### Hosting Platform Selection
+
+Several hosting options were considered for the deployment.
+
+Alwaysdata requested credit card verification.
+
+Azure for Students could not validate the account during
+registration.
+
+AWS was selected because the available Free plan provided
+an environment suitable for hosting the frontend, backend
+and database.
+
+### AWS Deployment
+
+The application was deployed to an AWS EC2 instance in
+the Europe Stockholm region.
+
+Deployment environment:
+
+- Ubuntu Server 26.04 LTS.
+- EC2 t3.small instance.
+- Apache 2.4.66.
+- PHP 8.5.4.
+- MariaDB 11.8.6.
+- Composer 2.9.5.
+- FlightPHP 3.19.5.
+- Firebase PHP JWT 7.3.0.
+- Swagger PHP 7.6.0.
+- Let's Encrypt HTTPS certificate.
+- Certbot 5.12.1.
+
+AI provided step-by-step instructions for:
+
+- Creating the EC2 instance.
+- Configuring storage and network settings.
+- Restricting SSH access.
+- Connecting to the server using SSH.
+- Verifying the SSH host fingerprint.
+- Installing Apache, PHP, MariaDB and Composer.
+- Transferring committed project files using Git archive and SCP.
+- Installing backend dependencies.
+- Importing the SQL database.
+- Creating a dedicated database user.
+- Generating separate deployment credentials.
+- Configuring the OpenWeatherMap API key.
+- Creating the private backend configuration file.
+- Configuring Apache for frontend and backend hosting.
+- Configuring HTTPS and HTTP redirection.
+- Configuring automatic certificate renewal.
+
+The database was hosted directly on the EC2 instance.
+
+The frontend and API are served through Apache using the
+same public server address.
+
+### Deployment Security
+
+The deployment configuration includes:
+
+- SSH key-based authentication.
+- Restricted SSH access.
+- Encrypted EC2 storage.
+- A dedicated database user with limited permissions.
+- Separate JWT secrets and passwords for the deployed environment.
+- Private backend configuration.
+- HTTPS encryption.
+- Automatic HTTPS certificate renewal.
+- Database access restricted to the server.
+- Password hashes excluded from API responses.
+
+Private database credentials, API keys, JWT secrets and SSH
+private keys were not transferred through the Git repository.
+
+Separate passwords were generated for the five hosted
+demonstration accounts.
+
+### Deployment Issue 1 - FlightPHP Routing Error
+
+Problem:
+
+After configuring Apache, the frontend and basic API
+endpoint loaded successfully.
+
+However, the Swagger documentation returned HTTP 500.
+
+How it was detected:
+
+The application error log showed an ErrorException in
+FlightPHP Route.php at line 142.
+
+The affected line used preg_replace_callback to process
+regular expressions during routing.
+
+Further investigation identified a compatibility issue
+between Apache security restrictions and PHP PCRE JIT
+optimization on Ubuntu 26.04.
+
+Correction:
+
+PCRE JIT was disabled for the Apache PHP environment
+using a separate PHP configuration file.
+
+Apache was restarted.
+
+The FlightPHP library and application routing code were
+not modified.
+
+Verification:
+
+Swagger documentation loaded successfully through HTTPS.
+
+The backend API routes became available.
+
+Lesson Learned:
+
+A deployment environment can introduce compatibility
+issues that are not present during local development.
+
+Server logs are important for identifying these problems.
+
+### Deployment Issue 2 - Missing Authorization Header
+
+Problem:
+
+Online administrator login returned HTTP 200.
+
+However, protected API requests returned HTTP 401,
+causing the frontend to return to the login page.
+
+How it was detected:
+
+Browser developer tools showed successful login followed
+by unauthorized requests to the following endpoints:
+
+- /users
+- /coaches
+- /courts
+- /training-sessions
+- /bookings
+- /weather
+
+A curl request containing an intentionally invalid Bearer
+token returned "Authorization token required".
+
+This showed that the backend was not receiving the
+Authorization header correctly.
+
+Correction:
+
+CGIPassAuth On was added to the Apache configuration
+for the backend public directory.
+
+Apache was restarted.
+
+No changes to the JWT authentication middleware were
+required.
+
+Verification:
+
+Administrator login succeeded.
+
+The dashboard loaded successfully.
+
+Protected API requests returned HTTP 200.
+
+The online application displayed database information
+and requested current weather data successfully.
+
+Lesson Learned:
+
+Web server configuration must preserve HTTP headers
+required by application authentication.
+
+Authentication should be tested again after deployment.
+
+### HTTPS Configuration and Testing
+
+A Let's Encrypt HTTPS certificate was issued for the
+public IPv4 address of the EC2 instance.
+
+Certbot was configured for automatic certificate renewal.
+
+A deployment hook was added to reload Apache after
+successful certificate renewal.
+
+The certificate was checked against the server IP address.
+
+The certificate renewal process was tested using:
+
+certbot renew --dry-run
+
+The simulated renewal completed successfully.
+
+### Local Testing
+
+Testing was performed using PHP CLI, PowerShell, curl,
+browser developer tools and the local application.
+
+The following tests were verified:
+
+- PHP syntax validation.
+- Registration with an empty user name.
+- Registration with an invalid email address.
+- Registration with a short password.
+- Registration with an invalid name data type.
+- Registration with an excessively long password.
+- Profile update with a whitespace-only user name.
+- Forbidden profile role modification.
+- Court creation with a negative hourly price.
+- Administrator user creation with an excessively long password.
+- Coach update with a whitespace-only specialization.
+- Administrator login.
+- Missing authorization token rejection.
+- Dashboard loading.
+- External Weather API functionality.
+- Swagger documentation loading.
+
+Invalid requests returned appropriate HTTP 400, 401
+or 403 responses.
+
+### Online Deployment Testing
+
+The following deployment checks were completed:
+
+- Successful SSH connection.
+- Successful installation of required server software.
+- Apache service availability.
+- MariaDB service availability.
+- Successful Composer dependency installation.
+- Successful Composer platform requirements check.
+- Successful database import.
+- Verification of all five database tables.
+- Successful backend database connection.
+- Verification of five demonstration users.
+- Successful HTTPS certificate issuance.
+- Successful HTTPS certificate IP validation.
+- Successful HTTPS renewal simulation.
+- Successful online frontend loading.
+- Successful backend welcome endpoint.
+- Successful online Swagger documentation.
+- Successful online administrator login.
+- Successful protected dashboard API requests.
+- Successful online OpenWeatherMap API requests.
+- Manual navigation through the deployed frontend.
+
+### Student Verification
+
+I reviewed and implemented the suggested changes in
+Visual Studio Code.
+
+I executed the deployment commands using PowerShell
+and an SSH connection to the AWS EC2 server.
+
+I reviewed server responses and error logs during
+deployment and troubleshooting.
+
+Both local and online functionality were checked during
+development.
+
+The AI suggestions were reviewed and tested before using
+them in the project.
+
+### Final Outcome
+
+Milestone 5 implements:
+
+- Frontend MVC architecture.
+- Dedicated frontend controllers, services and views.
+- Frontend and backend form validation.
+- AWS EC2 deployment.
+- Hosted MariaDB database.
+- Apache web server configuration.
+- HTTPS and automatic certificate renewal.
+- Online JWT authentication.
+- Online Swagger documentation.
+- Online external Weather API integration.
+- Updated project documentation.
+
+The Ace Tennis Academy application is available online at:
+
+https://16.16.206.134/app/
+
+The backend REST API is available at:
+
+https://16.16.206.134/
+
+The online Swagger documentation is available at:
+
+https://16.16.206.134/docs
+
+AI assistance was used for implementation guidance,
+troubleshooting and documentation throughout Milestone 5.
