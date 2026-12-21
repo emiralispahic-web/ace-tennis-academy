@@ -81,6 +81,14 @@ const ProfileController = {
 
             try {
 
+                if (!data.full_name) {
+                    throw new Error("Full name is required.");
+                }
+
+                if (!data.email) {
+                    throw new Error("Email is required.");
+                }
+
                 const user = await AcademyService.updateProfile(data);
 
                 sessionStorage.setItem(
